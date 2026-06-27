@@ -1,0 +1,79 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+// import 'package:hive_ce/hive_ce.dart';
+import 'package:taskati/core/constants/app_images.dart';
+import 'package:taskati/core/services/hive_helper.dart';
+// import 'package:taskati/core/services/shared_pref.dart';
+import 'package:taskati/core/styles/colors.dart';
+import 'package:taskati/core/styles/themes.dart';
+import 'package:taskati/features/splash/splash_screen.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // await SharedPref.init();
+  await HiveHelper.init();
+  runApp(const Taskati());
+}
+
+class Taskati extends StatelessWidget {
+  const Taskati({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+      return ValueListenableBuilder(
+      valueListenable: HiveHelper.userBox.listenable(),
+      builder: (context, box, child) {
+        bool isDarkMode = HiveHelper.getData(HiveHelper.isDarkModeKey) == true;
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppThemes.light,
+          darkTheme: AppThemes.dark,
+          themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+          builder: (context, child) {
+            final overlayStyle = isDarkMode
+                ? const SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.light,
+                    statusBarBrightness: Brightness.dark,
+                  )
+                : const SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.dark,
+                    statusBarBrightness: Brightness.light,
+                  );
+
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: overlayStyle,
+              child: SafeArea(
+                top: false,
+                bottom: Platform.isAndroid,
+                child: Stack(
+                  children: [
+                    Container(
+                      height: double.infinity,
+                      width: double.infinity,
+                      color: isDarkMode
+                          ? AppColors.blackColor
+                          : AppColors.backgroundColor,
+                    ),
+                    Image.asset(
+                      AppImages.bg,
+                      height: double.infinity,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                    child ?? Container(),
+                  ],
+                ),
+              ),
+            );
+          },
+          home: SplashScreen(),
+        );
+      },
+    );
+  }
+}
